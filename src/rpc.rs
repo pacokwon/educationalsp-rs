@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use crate::{
     lsp::{
+        completion::CompletionRequest,
         definition::DefinitionRequest,
         hover::HoverRequest,
         initialize::{InitializeRequest, InitializeResponse},
@@ -136,6 +137,11 @@ pub fn handle_content<W: Write, L: Write>(
                 &request.params.text_document.uri,
                 request.params.position,
             );
+            write_content(writer, &response)?;
+        }
+        "textDocument/completion" => {
+            let request = serde_json::from_str::<CompletionRequest>(content).unwrap();
+            let response = state.completion(request.base.id);
             write_content(writer, &response)?;
         }
         m => logger.write_fmt(format_args!("{m} has not yet been implemented!\n"))?,

@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::rpc::{RequestMessage, ResponseMessage};
@@ -37,6 +39,7 @@ impl InitializeResponse {
                     text_document_sync: 1,
                     hover_provider: true,
                     definition_provider: true,
+                    completion_provider: HashMap::new(),
                 },
                 server_info: ServerInfo {
                     name: "educationalsp".to_string(),
@@ -60,6 +63,7 @@ pub struct ServerCapabilities {
     pub text_document_sync: i32,
     pub hover_provider: bool,
     pub definition_provider: bool,
+    pub completion_provider: HashMap<String, String>,
 }
 
 #[derive(Serialize, Deserialize, Debug)]

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use crate::lsp::{
+    completion::{CompletionItem, CompletionResponse},
     definition::DefinitionResponse,
     hover::HoverResponse,
     textdocument::{Position, Range},
@@ -33,5 +34,16 @@ impl State {
     pub fn goto_definition(&mut self, id: i32, uri: &str, pos: Position) -> DefinitionResponse {
         let range = Range::line(if pos.line == 0 { 0 } else { pos.line - 1 }, 0, 0);
         DefinitionResponse::new(id, uri, range)
+    }
+
+    pub fn completion(&mut self, id: i32) -> CompletionResponse {
+        let items = vec![CompletionItem {
+            label: String::from("Neovim (BTW)"),
+            detail: String::from("Very cool editor"),
+            documentation: String::from(
+                "Fun to watch in videos. Don't forget to like & subscribe to streamers using it :)",
+            ),
+        }];
+        CompletionResponse::new(id, items)
     }
 }
