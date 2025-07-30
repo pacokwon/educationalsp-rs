@@ -36,6 +36,7 @@ impl InitializeResponse {
                 capabilities: ServerCapabilities {
                     text_document_sync: 1,
                     hover_provider: true,
+                    definition_provider: true,
                 },
                 server_info: ServerInfo {
                     name: "educationalsp".to_string(),
@@ -58,6 +59,7 @@ pub struct InitializeResult {
 pub struct ServerCapabilities {
     pub text_document_sync: i32,
     pub hover_provider: bool,
+    pub definition_provider: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug)]

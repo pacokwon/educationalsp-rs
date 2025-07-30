@@ -60,7 +60,7 @@ pub struct Position {
     /**
      * Line position in a document (zero-based).
      */
-    line: u32,
+    pub line: u32,
 
     /**
      * Character offset on a line in a document (zero-based). The meaning of this
@@ -69,5 +69,39 @@ pub struct Position {
      * If the character value is greater than the line length it defaults back
      * to the line length.
      */
-    character: u32,
+    pub character: u32,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct Location {
+    pub uri: String,
+    pub range: Range,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct Range {
+    /**
+     * The range's start position.
+     */
+    pub start: Position,
+
+    /**
+     * The range's end position.
+     */
+    pub end: Position,
+}
+
+impl Range {
+    pub fn line(line: u32, start: u32, end: u32) -> Self {
+        Self {
+            start: Position {
+                line,
+                character: start,
+            },
+            end: Position {
+                line,
+                character: end,
+            },
+        }
+    }
 }

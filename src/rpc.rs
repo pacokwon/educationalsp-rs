@@ -1,10 +1,12 @@
 use std::io::{BufRead, Write};
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::{
     lsp::{
-        hover::{HoverRequest, HoverResponse},
+        definition::DefinitionRequest,
+        hover::HoverRequest,
         initialize::{InitializeRequest, InitializeResponse},
         textdocument::{DidChangeTextDocumentNotification, DidOpenTextDocumentNotification},
     },
@@ -91,6 +93,11 @@ pub fn handle_content<W: Write, L: Write>(
     let message = serde_json::from_str::<BaseMessage>(content)?;
 
     logger.write_fmt(format_args!("Method: {}\n", message.method))?;
+    logger.write_fmt(format_args!(
+        "Content: {}\n",
+        serde_json::to_string_pretty(&serde_json::from_str::<Value>(content)?)?
+    ))?;
+    logger.flush()?;
 
     match message.method.as_str() {
         "initialize" => {
@@ -120,6 +127,15 @@ pub fn handle_content<W: Write, L: Write>(
         "textDocument/hover" => {
             let request = serde_json::from_str::<HoverRequest>(content).unwrap();
             let response = state.hover(request.base.id, &request.params.text_document.uri);
+            write_content(writer, &response)?;
+        }
+        "textDocument/definition" => {
+            let request = serde_json::from_str::<DefinitionRequest>(content).unwrap();
+            let response = state.goto_definition(
+                request.base.id,
+                &request.params.text_document.uri,
+                request.params.position,
+            );
             write_content(writer, &response)?;
         }
         m => logger.write_fmt(format_args!("{m} has not yet been implemented!\n"))?,

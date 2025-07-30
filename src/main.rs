@@ -1,6 +1,6 @@
 use std::{
     fs::{File, OpenOptions},
-    io::{BufReader, BufWriter, Write, stdin, stdout},
+    io::{BufReader, BufWriter, stdin, stdout},
 };
 
 use educationalsp_rs::{
@@ -30,8 +30,6 @@ fn main() -> std::io::Result<()> {
             Some(content) => content,
             None => break,
         };
-        logger.write_fmt(format_args!("{}\n", content))?;
-        logger.flush()?;
 
         handle_content(&mut state, &mut writer, &mut logger, &content)?;
     }
