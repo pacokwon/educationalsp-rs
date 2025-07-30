@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use crate::{
     lsp::{
+        code_action::CodeActionRequest,
         completion::CompletionRequest,
         definition::DefinitionRequest,
         hover::HoverRequest,
@@ -104,6 +105,11 @@ pub fn handle_content<W: Write, L: Write>(
         "initialize" => {
             let request = serde_json::from_str::<InitializeRequest>(content).unwrap();
             let response = InitializeResponse::new(request.base.id);
+            logger.write_fmt(format_args!(
+                "Initialize Response: {}\n",
+                serde_json::to_string_pretty(&response)?
+            ))?;
+            logger.flush()?;
             write_content(writer, &response)?;
         }
         "initialized" => {}
@@ -137,6 +143,11 @@ pub fn handle_content<W: Write, L: Write>(
                 &request.params.text_document.uri,
                 request.params.position,
             );
+            write_content(writer, &response)?;
+        }
+        "textDocument/codeAction" => {
+            let request = serde_json::from_str::<CodeActionRequest>(content).unwrap();
+            let response = state.code_action(request.base.id, &request.params.text_document.uri);
             write_content(writer, &response)?;
         }
         "textDocument/completion" => {

@@ -39,6 +39,7 @@ impl InitializeResponse {
                     text_document_sync: 1,
                     hover_provider: true,
                     definition_provider: true,
+                    code_action_provider: true,
                     completion_provider: HashMap::new(),
                 },
                 server_info: ServerInfo {
@@ -63,6 +64,7 @@ pub struct ServerCapabilities {
     pub text_document_sync: i32,
     pub hover_provider: bool,
     pub definition_provider: bool,
+    pub code_action_provider: bool,
     pub completion_provider: HashMap<String, String>,
 }
 
