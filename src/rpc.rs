@@ -45,8 +45,8 @@ impl ResponseMessage {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct NotificationMessage {
-    jsonrpc: String,
-    method: String,
+    pub jsonrpc: String,
+    pub method: String,
 }
 
 pub fn read_content<R: BufRead>(reader: &mut R) -> Option<String> {
@@ -105,30 +105,27 @@ pub fn handle_content<W: Write, L: Write>(
         "initialize" => {
             let request = serde_json::from_str::<InitializeRequest>(content).unwrap();
             let response = InitializeResponse::new(request.base.id);
-            logger.write_fmt(format_args!(
-                "Initialize Response: {}\n",
-                serde_json::to_string_pretty(&response)?
-            ))?;
-            logger.flush()?;
             write_content(writer, &response)?;
         }
         "initialized" => {}
         "textDocument/didOpen" => {
             let request = serde_json::from_str::<DidOpenTextDocumentNotification>(content).unwrap();
-            state.open(
+            let diagnostics = state.open(
                 request.params.text_document.uri,
                 request.params.text_document.text,
             );
+            write_content(writer, &diagnostics)?;
         }
         "textDocument/didChange" => {
             let request =
                 serde_json::from_str::<DidChangeTextDocumentNotification>(content).unwrap();
 
             for change_event in &request.params.content_changes {
-                state.update(
+                let diagnostics = state.update(
                     request.params.text_document.identifier.uri.clone(),
                     change_event.text.clone(),
                 );
+                write_content(writer, &diagnostics)?;
             }
         }
         "textDocument/hover" => {

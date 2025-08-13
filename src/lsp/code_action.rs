@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    lsp::textdocument::{Location, Range, TextDocumentIdentifier},
+    lsp::textdocument::{Range, TextDocumentIdentifier},
     rpc::{RequestMessage, ResponseMessage},
 };
 

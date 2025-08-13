@@ -4,6 +4,7 @@ use crate::lsp::{
     code_action::{CodeAction, CodeActionResponse, TextEdit, WorkspaceEdit},
     completion::{CompletionItem, CompletionResponse},
     definition::DefinitionResponse,
+    diagnostics::{PublishDiagnosticsNotification, get_diagnostics},
     hover::HoverResponse,
     textdocument::{Position, Range},
 };
@@ -19,12 +20,20 @@ impl State {
         }
     }
 
-    pub fn open(&mut self, uri: String, text: String) {
+    pub fn open(&mut self, uri: String, text: String) -> PublishDiagnosticsNotification {
+        let diagnostics = PublishDiagnosticsNotification::new(&uri, get_diagnostics(&text));
+
         self.documents.insert(uri, text);
+
+        diagnostics
     }
 
-    pub fn update(&mut self, uri: String, text: String) {
+    pub fn update(&mut self, uri: String, text: String) -> PublishDiagnosticsNotification {
+        let diagnostics = PublishDiagnosticsNotification::new(&uri, get_diagnostics(&text));
+
         self.documents.insert(uri, text);
+
+        diagnostics
     }
 
     pub fn hover(&mut self, id: i32, uri: &str) -> HoverResponse {
